@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:14-alpine
+    container_name: smartsync-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: smartsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartsync-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    container_name: smartsync-server
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/smartsync?schema=public
+      - JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+      - AWS_ACCESS_KEY_ID=AKIATDMFCIYBPEOFRRWB
+      - AWS_SECRET_ACCESS_KEY=SZYYedLVNel8OdNzabIs8ERk6tAABsjWaRZiK6+6
+      - AWS_REGION=eu-north-1
+      - AWS_S3_BUCKET=smartsync-1
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=587
+      - SMTP_SECURE=false
+      - SMTP_USER=your-email@gmail.com
+      - SMTP_PASSWORD=your-app-specific-password
+      - EMAIL_FROM=noreply@smartsync.com
+      - GEMINI_API_KEY=AIzaSyCMY5-lrX7kPKBesjgQpm9O1bvO3jV65Io
+      - ELEVENLABS_API_KEY=sk_c8da8ebe3f987d98e964363ebcf4f37d46cd648d9071bdc5
+      - PORT=4000
+      - NODE_ENV=production
+      - FRONTEND_URL=http://localhost:3000
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:4000
+        - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    container_name: smartsync-web
+    restart: always
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - NODE_ENV=production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:

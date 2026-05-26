@@ -1,0 +1,30 @@
+{
+  "name": "smartsync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SmartSync - Video messaging platform like Loom",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "web": "pnpm --filter web dev",
+    "server": "pnpm --filter server dev",
+    "desktop": "pnpm --filter desktop dev"
+  },
+  "devDependencies": {
+    "prettier": "^3.1.1",
+    "turbo": "^1.11.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.12.0",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1023.0",
+    "@aws-sdk/s3-request-presigner": "^3.1023.0"
+  }
+}

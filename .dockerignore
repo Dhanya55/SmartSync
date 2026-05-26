@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+.turbo
+out
+.dockerignore
+Dockerfile
+docker-compose.yml
+.git
+.gitignore
+README.md
+LICENSE
+.vscode
+.idea
+.DS_Store
